@@ -65,6 +65,7 @@ Patch4:		chromium-112-ffmpeg-first_dts.patch
 Patch5:		qtwebengine-cmake-build-type.patch
 Patch9:		header-dep.patch
 Patch10:	qtwebengine-v8-gc.patch
+# https://www.qt.io/blog/qt-webengine-will-release-separate
 URL:		https://www.qt.io/
 BuildRequires:	EGL-devel
 BuildRequires:	GConf2-devel
