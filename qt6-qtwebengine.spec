@@ -20,7 +20,7 @@
 %bcond_without	samurai				# use ninja instead of samurai
 
 %define		orgname		qtwebengine
-%define		base_version	6.11
+%define		qt_ver		6.11
 
 %ifarch	athlon
 %define		with_3dnow	1
@@ -50,12 +50,14 @@
 Summary:	The Qt6 WebEngine library
 Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine
 Name:		qt6-%{orgname}
-Version:	%{base_version}.2
-Release:	5
+Version:	6.140.0
+%define	rel	1
+Release:	0.rc.%{rel}
 License:	LGPL v3 or GPL v2 or GPL v3 or commercial
 Group:		X11/Libraries
-Source0:	https://download.qt.io/official_releases/qt/%{base_version}/%{version}/submodules/%{orgname}-everywhere-src-%{version}.tar.xz
-# Source0-md5:	a33984478c690295f2b7a3d153c5772d
+#Source0:	https://download.qt.io/official_releases/qt/%{version}/%{version}/submodules/%{orgname}-everywhere-src-%{version}.tar.xz
+Source0:	https://download.qt.io/development_releases/qtwebengine/%{version}-rc/%{orgname}-everywhere-src-%{version}-rc.tar.xz
+# Source0-md5:	679646a6fa361505a5f9059e5545a005
 Patch1:		ninja-program.patch
 Patch2:		arm-no-xnnpack.patch
 Patch3:		chromium-107-proprietary-codecs.patch
@@ -68,12 +70,12 @@ BuildRequires:	EGL-devel
 BuildRequires:	GConf2-devel
 BuildRequires:	Mesa-libgbm-devel
 BuildRequires:	OpenGL-devel
-BuildRequires:	Qt6Core-devel = %{version}
-BuildRequires:	Qt6Gui-devel = %{version}
-BuildRequires:	Qt6Network-devel = %{version}
-BuildRequires:	Qt6Qml-devel = %{version}
-BuildRequires:	Qt6Quick-devel = %{version}
-BuildRequires:	Qt6WebChannel-devel = %{version}
+BuildRequires:	Qt6Core-devel >= %{qt_ver}
+BuildRequires:	Qt6Gui-devel >= %{qt_ver}
+BuildRequires:	Qt6Network-devel >= %{qt_ver}
+BuildRequires:	Qt6Qml-devel >= %{qt_ver}
+BuildRequires:	Qt6Quick-devel >= %{qt_ver}
+BuildRequires:	Qt6WebChannel-devel >= %{qt_ver}
 BuildRequires:	Vulkan-Loader-devel
 BuildRequires:	alsa-lib-devel
 BuildRequires:	at-spi2-core-devel
@@ -236,14 +238,14 @@ klientami w HTML-u/JavaScripcie.
 Summary:	Qt6 WebEngine library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine - pliki programistyczne
 Group:		Development/Libraries
-%requires_ge_to	Qt6Core-devel Qt6Core-devel-devel
-%requires_ge_to	Qt6Gui-devel Qt6Gui-devel-devel
-%requires_ge_to	Qt6Network-devel Qt6Network-devel-devel
-%requires_ge_to	Qt6PrintSupport-devel Qt6PrintSupport-devel-devel
-%requires_ge_to	Qt6Qml-devel Qt6Qml-devel-devel
-%requires_ge_to	Qt6Quick-devel Qt6Quick-devel-devel
-%requires_ge_to	Qt6WebChannel-devel Qt6WebChannel-devel-devel
-%requires_ge_to	Qt6Widgets-devel Qt6Widgets-devel-devel
+%requires_ge_to	Qt6Core Qt6Core-devel
+%requires_ge_to	Qt6Gui Qt6Gui-devel
+%requires_ge_to	Qt6Network Qt6Network-devel
+%requires_ge_to	Qt6PrintSupport Qt6PrintSupport-devel
+%requires_ge_to	Qt6Qml Qt6Qml-devel
+%requires_ge_to	Qt6Quick Qt6Quick-devel
+%requires_ge_to	Qt6WebChannel Qt6WebChannel-devel
+%requires_ge_to	Qt6Widgets Qt6Widgets-devel
 Requires:	Qt6WebEngine = %{version}
 
 %description -n Qt6WebEngine-devel
@@ -331,9 +333,9 @@ Moduł Qt6 Pdf zawiera klasy i funkcje do renderowania dokumentów PDF.
 Summary:	Qt6 Pdf library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 Pdf - pliki programistyczne
 Group:		Development/Libraries
-%requires_ge_to	Qt6Core-devel Qt6Core-devel-devel
-%requires_ge_to	Qt6Gui-devel Qt6Gui-devel-devel
-%requires_ge_to	Qt6Widgets-devel Qt6Widgets-devel-devel
+%requires_ge_to	Qt6Core Qt6Core-devel
+%requires_ge_to	Qt6Gui Qt6Gui-devel
+%requires_ge_to	Qt6Widgets Qt6Widgets-devel
 Requires:	Qt6Pdf = %{version}
 
 %description -n Qt6Pdf-devel
