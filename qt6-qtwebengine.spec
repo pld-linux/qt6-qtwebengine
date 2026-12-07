@@ -20,7 +20,7 @@
 %bcond_without	samurai				# use ninja instead of samurai
 
 %define		orgname		qtwebengine
-%define		qt_ver		6.11
+%define		qt_ver		6.11.2
 
 %ifarch	athlon
 %define		with_3dnow	1
@@ -51,20 +51,18 @@ Summary:	The Qt6 WebEngine library
 Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine
 Name:		qt6-%{orgname}
 Version:	6.140.0
-%define	rel	1
-Release:	0.rc.%{rel}
+Release:	1
 License:	LGPL v3 or GPL v2 or GPL v3 or commercial
 Group:		X11/Libraries
-#Source0:	https://download.qt.io/official_releases/qt/%{version}/%{version}/submodules/%{orgname}-everywhere-src-%{version}.tar.xz
-Source0:	https://download.qt.io/development_releases/qtwebengine/%{version}-rc/%{orgname}-everywhere-src-%{version}-rc.tar.xz
-# Source0-md5:	679646a6fa361505a5f9059e5545a005
+Source0:	https://download.qt.io/official_releases/qtwebengine/6.140/%{version}/src/qtwebengine-everywhere-src-%{version}.tar.xz
+# Source0-md5:	297be1af46debde1703d9c8151516d68
+Patch0:		rust-without-profiler.patch
 Patch1:		ninja-program.patch
 Patch2:		arm-no-xnnpack.patch
 Patch3:		chromium-107-proprietary-codecs.patch
 Patch4:		chromium-112-ffmpeg-first_dts.patch
 Patch5:		qtwebengine-cmake-build-type.patch
 Patch9:		header-dep.patch
-Patch10:	qtwebengine-v8-gc.patch
 # https://www.qt.io/blog/qt-webengine-will-release-separate
 URL:		https://www.qt.io/
 BuildRequires:	EGL-devel
@@ -375,20 +373,13 @@ Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
 
 %prep
 %setup -q -n %{orgname}-everywhere-src-%{version}
+%patch -P0 -p1
 %patch -P1 -p2
 %patch -P2 -p1
 %patch -P3 -p1 -d src/3rdparty/chromium
 %patch -P4 -p1 -d src/3rdparty/chromium
 %patch -P5 -p2
 %patch -P9 -p1
-%patch -P10 -p1 -d src/3rdparty
-
-%if %(echo %{cxx_version} | cut -d. -f1) < 9
-# available since gcc 9
-%{__sed} -i -e '/-Wdeprecated-copy/d' \
-	qtwebengine/src/3rdparty/chromium/third_party/{angle,dawn/src/common,pdfium,skia/gn/skia}/BUILD.gn \
-	qtwebengine/src/3rdparty/chromium/third_party/swiftshader/CMakeLists.txt
-%endif
 
 %build
 # We're using samurai instead of ninja because the latter
