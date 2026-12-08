@@ -32,11 +32,9 @@ Source0:	https://download.qt.io/official_releases/qtwebengine/6.140/%{version}/s
 # Source0-md5:	297be1af46debde1703d9c8151516d68
 Patch0:		rust-without-profiler.patch
 Patch1:		ninja-program.patch
-Patch2:		arm-no-xnnpack.patch
 Patch3:		chromium-107-proprietary-codecs.patch
 Patch4:		chromium-112-ffmpeg-first_dts.patch
 Patch5:		qtwebengine-cmake-build-type.patch
-Patch9:		header-dep.patch
 # https://www.qt.io/blog/qt-webengine-will-release-separate
 URL:		https://www.qt.io/
 BuildRequires:	EGL-devel
@@ -349,11 +347,9 @@ Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
 %setup -q -n %{orgname}-everywhere-src-%{version}
 %patch -P0 -p1
 %patch -P1 -p2
-%patch -P2 -p1
 %patch -P3 -p1 -d src/3rdparty/chromium
 %patch -P4 -p1 -d src/3rdparty/chromium
 %patch -P5 -p2
-%patch -P9 -p1
 
 %build
 # We're using samurai instead of ninja because the latter
