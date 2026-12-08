@@ -1,14 +1,8 @@
 #
-# TODO:
-#	- clenup BRs post split from qt6.spec
-#
 # Conditional build:
-# -- build targets
-%bcond_without	doc				# Documentation
-# -- system libraries
+%bcond_without	doc		# Documentation
 %bcond_without	system_ffmpeg	# use system FFmpeg
-%bcond_without	system_libvpx	# use system libvpx (build fails QTBUG-129955)
-# -- build system
+%bcond_with	system_libvpx	# use system libvpx (hardware accelerated enconding requires bundled libvpx)
 %bcond_without	samurai				# use ninja instead of samurai
 
 %define		orgname		qtwebengine
@@ -38,125 +32,96 @@ Patch5:		qtwebengine-cmake-build-type.patch
 # https://www.qt.io/blog/qt-webengine-will-release-separate
 URL:		https://www.qt.io/
 BuildRequires:	EGL-devel
-BuildRequires:	GConf2-devel
 BuildRequires:	Mesa-libgbm-devel
 BuildRequires:	OpenGL-devel
 BuildRequires:	Qt6Core-devel >= %{qt_ver}
+BuildRequires:	Qt6Designer-devel >= %{qt_ver}
 BuildRequires:	Qt6Gui-devel >= %{qt_ver}
 BuildRequires:	Qt6Network-devel >= %{qt_ver}
+BuildRequires:	Qt6Positioning-devel >= %{qt_ver}
+BuildRequires:	Qt6PrintSupport-devel >= %{qt_ver}
 BuildRequires:	Qt6Qml-devel >= %{qt_ver}
 BuildRequires:	Qt6Quick-devel >= %{qt_ver}
 BuildRequires:	Qt6WebChannel-devel >= %{qt_ver}
-BuildRequires:	Vulkan-Loader-devel
-BuildRequires:	alsa-lib-devel
-BuildRequires:	at-spi2-core-devel
+BuildRequires:	Qt6Widgets-devel >= %{qt_ver}
+BuildRequires:	alsa-lib-devel >= 1.0.10
 BuildRequires:	bison
-BuildRequires:	bluez-libs-devel
-# qdoc
+BuildRequires:	clang
 BuildRequires:	clang-devel
-BuildRequires:	cmake >= 3.22
+BuildRequires:	cmake >= 3.19
 BuildRequires:	dbus-devel >= 1.2
-BuildRequires:	double-conversion-devel
-BuildRequires:	ffmpeg-devel
-%if %{with system_ffmpeg}
-BuildRequires:	ffmpeg-devel >= 6.0
-%endif
+%{?with_system_ffmpeg:BuildRequires:	ffmpeg-devel >= 6.1}
 BuildRequires:	flex
-BuildRequires:	flite-devel
 BuildRequires:	fontconfig-devel
 BuildRequires:	freetype-devel >= 2.2.0
-BuildRequires:	gdb
 BuildRequires:	glib2-devel >= 1:2.32.0
-BuildRequires:	glibc-headers >= 6:2.16
+BuildRequires:	glibc-headers >= 6:2.17
 BuildRequires:	gperf
-BuildRequires:	grpc-devel
-BuildRequires:	gstreamer-devel >= 1.0
-BuildRequires:	gstreamer-gl-devel >= 1.0
-BuildRequires:	gstreamer-plugins-bad-devel >= 1.0
-BuildRequires:	gstreamer-plugins-base-devel >= 1.0
-BuildRequires:	gypsy-devel
 BuildRequires:	harfbuzz-devel >= 4.3.0
 BuildRequires:	harfbuzz-subset-devel >= 4.3.0
-BuildRequires:	hunspell-devel
-BuildRequires:	jasper-devel
 BuildRequires:	khrplatform-devel
 BuildRequires:	lcms2-devel
-BuildRequires:	libb2-devel
+BuildRequires:	libatomic-devel
 BuildRequires:	libdrm-devel
 # see dependency on libicu version below
 BuildRequires:	libicu-devel < %{next_icu_abi}
 BuildRequires:	libicu-devel >= %{icu_abi}
 BuildRequires:	libjpeg-devel
-BuildRequires:	libmng-devel
 BuildRequires:	libpng-devel >= 2:1.6.0
 BuildRequires:	libstdc++-devel >= 6:10
 BuildRequires:	libtiff-devel >= 4.5.0
-BuildRequires:	liburing-devel
-BuildRequires:	libva-devel
+BuildRequires:	libva-devel >= 1.14
 %{?with_system_libvpx:BuildRequires:	libvpx-devel >= 1.10.0}
 BuildRequires:	libwebp-devel
 BuildRequires:	libxcb-devel >= 1.12
 BuildRequires:	libxml2-devel
 BuildRequires:	libxslt-devel
+BuildRequires:	llvm-devel
 BuildRequires:	minizip-devel
-BuildRequires:	mtdev-devel
 %{!?with_samurai:BuildRequires:	ninja >= 1.7.2}
 BuildRequires:	nodejs >= 20.0
 BuildRequires:	nss-devel >= 3.26
+BuildRequires:	openh264-devel
 BuildRequires:	openjpeg2-devel
-BuildRequires:	openssl-devel >= 1.1.1
 BuildRequires:	opus-devel >= 1.3.1
 BuildRequires:	pciutils-devel
-BuildRequires:	pcre2-16-devel >= 10.20
-BuildRequires:	pcsc-lite-devel
 BuildRequires:	pipewire-devel >= 0.3
 BuildRequires:	pkgconfig
-BuildRequires:	poppler-cpp-devel
-BuildRequires:	protobuf-c-devel
-BuildRequires:	protobuf-devel
-BuildRequires:	pulseaudio-devel
+BuildRequires:	pulseaudio-devel >= 0.9.10
 BuildRequires:	python3 >= 1:3.8
 BuildRequires:	python3-devel-tools
 BuildRequires:	python3-html5lib
 BuildRequires:	python3-modules >= 1:3.8
-BuildRequires:	qt6-assistant
-BuildRequires:	qt6-doc-common
-BuildRequires:	re2-devel >=  20230601
+%if %{with doc}
+BuildRequires:	qt6-assistant >= %{qt_ver}
+BuildRequires:	qt6-doc-common >= %{qt_ver}
+%endif
+BuildRequires:	re2-devel >= 20230601
 BuildRequires:	rpm-build >= 4.6
-BuildRequires:	rpmbuild(macros) >= 2.047
+BuildRequires:	rpmbuild(macros) >= 2.050
+BuildRequires:	rust
+BuildRequires:	rust-bindgen
 %{?with_samurai:BuildRequires:	samurai}
 BuildRequires:	sed >= 4.0
 BuildRequires:	snappy-devel
-BuildRequires:	speech-dispatcher-devel
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	udev-devel
-BuildRequires:	wayland-devel >= 1.15
-BuildRequires:	xcb-util-cursor-devel >= 0.1.1
-BuildRequires:	xcb-util-devel >= 0.1.1
-BuildRequires:	xcb-util-image-devel >= 0.3.9
-BuildRequires:	xcb-util-keysyms-devel >= 0.3.9
-BuildRequires:	xcb-util-renderutil-devel >= 0.3.9
-BuildRequires:	xcb-util-wm-devel >= 0.3.9
-BuildRequires:	xorg-lib-libICE-devel
-BuildRequires:	xorg-lib-libSM-devel
 BuildRequires:	xorg-lib-libX11-devel
 BuildRequires:	xorg-lib-libXcomposite-devel
 BuildRequires:	xorg-lib-libXcursor-devel
+BuildRequires:	xorg-lib-libXdamage-devel
 BuildRequires:	xorg-lib-libXext-devel
 BuildRequires:	xorg-lib-libXfixes-devel
 BuildRequires:	xorg-lib-libXi-devel
-BuildRequires:	xorg-lib-libXinerama-devel
 BuildRequires:	xorg-lib-libXrandr-devel
 BuildRequires:	xorg-lib-libXrender-devel >= 0.6
 BuildRequires:	xorg-lib-libXtst-devel
 BuildRequires:	xorg-lib-libxkbcommon-devel >= 0.9.0
-BuildRequires:	xorg-lib-libxkbcommon-x11-devel >= 0.9.0
 BuildRequires:	xorg-lib-libxkbfile-devel
 BuildRequires:	xorg-lib-libxshmfence-devel
 BuildRequires:	xorg-proto-glproto-devel
 BuildRequires:	xz
 BuildRequires:	zlib-devel >= 1.0.8
-BuildRequires:	zstd-devel >= 1.3
 ExclusiveArch:	%{x8664} aarch64
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
@@ -178,24 +143,29 @@ klientami w HTML-u/JavaScripcie.
 Summary:	The Qt6 WebEngine library
 Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine
 Group:		Libraries
-%requires_ge_to	Qt6Core Qt6Core-devel
-%requires_ge_to	Qt6Gui Qt6Gui-devel
-%requires_ge_to	Qt6Network Qt6Network-devel
-%requires_ge_to	Qt6Qml Qt6Qml-devel
-%requires_ge_to	Qt6Quick Qt6Quick-devel
-%requires_ge_to	Qt6WebChannel Qt6WebChannel-devel
+%{?rust_req}
+%requires_eq_to	Qt6Core	Qt6Core-devel
 Requires:	alsa-lib >= 1.0.10
-Requires:	freetype >= 1:2.4.2
-Requires:	harfbuzz >= 3.0.0
-Requires:	harfbuzz-subset >= 3.0.0
-%requires_ge_to	libicu libicu-devel
-Requires:	libpng >= 2:1.6.0
+Requires:	dbus-libs >= 1.2
+%{?system_ffmpeg:Requires:	ffmpeg-libs >= 6.1}
+Requires:	freetype >= 2.2.0
+Requires:	glib2 >= 1:2.32.0
+Requires:	harfbuzz >= 4.3.0
+Requires:	harfbuzz-subset >= 4.3.0
 Requires:	libtiff >= 4.5.0
 %{?with_system_libvpx:Requires:	libvpx >= 1.10.0}
+Requires:	libxcb >= 1.12
 Requires:	nss >= 3.26
 Requires:	opus >= 1.3.1
-Requires:	pulseaudio-libs >= 0.9.10
-Requires:	re2 >=  20230601
+Requires:	re2 >= 20230601
+Requires:	xorg-lib-libxkbcommon >= 0.9.0
+Requires:	zlib >= 1.0.8
+# dynamically loaded
+Suggests:	libva-drm >= 1.14
+Suggests:	pciutils-libs
+Suggests:	pipewire-libs >= 0.3
+Suggests:	pulseaudio-libs >= 0.9.10
+Suggests:	speech-dispatcher-libs
 
 %description -n Qt6WebEngine
 Qt6 WebEngine library provides seamless integration of C++ and QML
@@ -209,14 +179,15 @@ klientami w HTML-u/JavaScripcie.
 Summary:	Qt6 WebEngine library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 WebEngine - pliki programistyczne
 Group:		Development/Libraries
-%requires_ge_to	Qt6Core Qt6Core-devel
-%requires_ge_to	Qt6Gui Qt6Gui-devel
-%requires_ge_to	Qt6Network Qt6Network-devel
-%requires_ge_to	Qt6PrintSupport Qt6PrintSupport-devel
-%requires_ge_to	Qt6Qml Qt6Qml-devel
-%requires_ge_to	Qt6Quick Qt6Quick-devel
-%requires_ge_to	Qt6WebChannel Qt6WebChannel-devel
-%requires_ge_to	Qt6Widgets Qt6Widgets-devel
+%requires_eq	Qt6Core-devel
+%requires_eq	Qt6Gui-devel
+%requires_eq	Qt6Network-devel
+%requires_eq	Qt6Positioning-devel
+%requires_eq	Qt6PrintSupport-devel
+%requires_eq	Qt6Qml-devel
+%requires_eq	Qt6Quick-devel
+%requires_eq	Qt6WebChannel-devel
+%requires_eq	Qt6Widgets-devel
 Requires:	Qt6WebEngine = %{version}
 
 %description -n Qt6WebEngine-devel
@@ -230,7 +201,7 @@ Summary:	Qt6 WebEngine documentation in HTML format
 Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 WebEngine w formacie HTML
 License:	FDL v1.3
 Group:		Documentation
-%requires_ge	qt6-doc-common
+%{?with_doc:%requires_ge	qt6-doc-common}
 BuildArch:	noarch
 
 %description -n Qt6WebEngine-doc
@@ -244,7 +215,7 @@ Summary:	Qt6 WebEngine documentation in QCH format
 Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 WebEngine w formacie QCH
 License:	FDL v1.3
 Group:		Documentation
-%requires_ge	qt6-doc-common
+%{?with+doc:%requires_ge	qt6-doc-common}
 BuildArch:	noarch
 
 %description -n Qt6WebEngine-doc-qch
@@ -257,10 +228,7 @@ Dokumentacja do biblioteki Qt6 WebEngine w formacie QCH.
 Summary:	QWebEngineView plugin for Qt6 Designer
 Summary(pl.UTF-8):	Wtyczka QWebEngineView dla Qt6 Designera
 Group:		X11/Libraries
-%requires_ge_to	Qt6Core Qt6Core-devel
-%requires_ge_to	Qt6Designer Qt6Designer-devel
-%requires_ge_to	Qt6Gui Qt6Gui-devel
-%requires_ge_to	Qt6Widgets Qt6Widgets-devel
+%requires_eq_to	Qt6Core Qt6Core-devel
 Requires:	Qt6WebEngine = %{version}
 
 %description -n Qt6Designer-plugin-qwebengineview
@@ -286,12 +254,7 @@ Wtyczka WebEngine do biblioteki Qt6 WebView.
 Summary:	The Qt6 Pdf library
 Summary(pl.UTF-8):	Biblioteka Qt6 Pdf
 Group:		Libraries
-%requires_ge_to	Qt6Core Qt6Core-devel
-%requires_ge_to	Qt6Gui Qt6Gui-devel
-%requires_ge_to	Qt6Network Qt6Network-devel
-%requires_ge_to	Qt6Qml Qt6Qml-devel
-%requires_ge_to	Qt6Quick Qt6Quick-devel
-%requires_ge_to	Qt6Widgets Qt6Widgets-devel
+%requires_eq_to	Qt6Core Qt6Core-devel
 
 %description -n Qt6Pdf
 Qt6 Pdf module contains classes and functions for rendering PDF
@@ -304,9 +267,9 @@ Moduł Qt6 Pdf zawiera klasy i funkcje do renderowania dokumentów PDF.
 Summary:	Qt6 Pdf library - development files
 Summary(pl.UTF-8):	Biblioteka Qt6 Pdf - pliki programistyczne
 Group:		Development/Libraries
-%requires_ge_to	Qt6Core Qt6Core-devel
-%requires_ge_to	Qt6Gui Qt6Gui-devel
-%requires_ge_to	Qt6Widgets Qt6Widgets-devel
+%requires_eq	Qt6Core-devel
+%requires_eq	Qt6Gui-devel
+%requires_eq	Qt6Widgets-devel
 Requires:	Qt6Pdf = %{version}
 
 %description -n Qt6Pdf-devel
@@ -320,7 +283,7 @@ Summary:	Qt6 Pdf documentation in HTML format
 Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 Pdf w formacie HTML
 License:	FDL v1.3
 Group:		Documentation
-%requires_ge	qt6-doc-common
+%{?with_doc:%requires_ge	qt6-doc-common}
 BuildArch:	noarch
 
 %description -n Qt6Pdf-doc
@@ -334,7 +297,7 @@ Summary:	Qt6 Pdf documentation in QCH format
 Summary(pl.UTF-8):	Dokumentacja do biblioteki Qt6 Pdf w formacie QCH
 License:	FDL v1.3
 Group:		Documentation
-%requires_ge	qt6-doc-common
+%{?with_doc:%requires_ge	qt6-doc-common}
 BuildArch:	noarch
 
 %description -n Qt6Pdf-doc-qch
@@ -382,6 +345,8 @@ Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
 	-DQT_FEATURE_webengine_system_re2=ON \
 	-DQT_FEATURE_webengine_system_snappy=ON \
 	-DQT_FEATURE_webengine_system_zlib=ON \
+	-DQT_FEATURE_webengine_webrtc_pipewire=ON \
+	-DQT_FEATURE_webengine_webrtc_system_openh264=ON \
 	-DQT_GENERATE_SBOM:BOOL=OFF
 
 # Make sure arg-less sub-invocations will follow our parallel build setting
