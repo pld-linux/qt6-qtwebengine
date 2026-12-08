@@ -5,14 +5,6 @@
 # Conditional build:
 # -- build targets
 %bcond_without	doc				# Documentation
-# -- SIMD CPU instructions
-%bcond_with	sse2				# use SSE2 instructions
-%bcond_with	sse3				# use SSE3 instructions (since: Intel middle Pentium4, AMD Athlon64)
-%bcond_with	ssse3				# use SSSE3 instructions (Intel since Core2, Via Nano)
-%bcond_with	sse41				# use SSE4.1 instructions (Intel since middle Core2)
-%bcond_with	sse42				# use SSE4.2 instructions (the same)
-%bcond_with	avx				# use AVX instructions (Intel since Sandy Bridge, AMD since Bulldozer)
-%bcond_with	avx2				# use AVX2 instructions (Intel since Haswell)
 # -- system libraries
 %bcond_without	system_ffmpeg	# use system FFmpeg
 %bcond_without	system_libvpx	# use system libvpx (build fails QTBUG-129955)
@@ -21,24 +13,6 @@
 
 %define		orgname		qtwebengine
 %define		qt_ver		6.11.2
-
-%ifarch	athlon
-%define		with_3dnow	1
-%endif
-%ifarch athlon pentium3 pentium4 %{x8664} x32
-%define		with_mmx	1
-%endif
-%ifarch pentium4 %{x8664} x32
-%define		with_sse2	1
-%endif
-# QTBUG-36129
-%ifnarch %{arm} aarch64
-%define		with_red_reloc	1
-%endif
-%ifarch %{x86_with_sse} %{arm_with_neon}
-%define		with_simd	1
-%endif
-%define		specflags	%{!?with_simd:-DDISABLE_SIMD -DPFFFT_SIMD_DISABLE}
 
 # cmake autogen (moc/uic/rcc) spawns many threads per job; on high-core
 # machines this exhausts RLIMIT_NPROC and aborts the build. Cap to 16.
@@ -386,62 +360,10 @@ Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
 # cannot be told what command line flags to use globally
 %cmake -B build \
 	-GNinja \
-	-DBUILD_SHARED_LIBS=ON \
-	-DBUILD_WITH_PCH=%{__ON_OFF pch} \
 	%{?with_samurai:-DCMAKE_MAKE_PROGRAM:FILEPATH=/usr/bin/samu} \
-	-DCMAKE_INSTALL_PREFIX=%{_prefix} \
-	-DINSTALL_ARCHDATADIR=%{qt6dir} \
-	-DINSTALL_BINDIR=%{qt6dir}/bin \
-	-DINSTALL_LIBDIR=%{_libdir} \
-	-DINSTALL_LIBEXECDIR=%{qt6dir}/libexec \
-	-DINSTALL_DATADIR=%{_datadir}/qt6 \
-	-DINSTALL_DOCDIR=%{_docdir}/qt6-doc \
-	-DINSTALL_INCLUDEDIR=%{_includedir}/qt6 \
-	-DINSTALL_EXAMPLESDIR=%{_examplesdir}/qt6 \
-	-DINSTALL_MKSPECSDIR=%{qt6dir}/mkspecs \
-	-DINSTALL_PLUGINSDIR=%{qt6dir}/plugins \
-	-DINSTALL_QMLDIR=%{qt6dir}/qml \
-	-DINSTALL_SYSCONFDIR=%{_sysconfdir}/qt6 \
-	-DINSTALL_TRANSLATIONSDIR=%{_datadir}/qt6/translations \
 	%{?with_samurai:-DNinja_EXECUTABLE:FILEPATH=/usr/bin/samu} \
 	-DQT_BUILD_EXAMPLES=OFF \
 	-DQT_DISABLE_RPATH=TRUE \
-	-DQT_FEATURE_accessibility=ON \
-	-DQT_FEATURE_avx2=%{__ON_OFF avx2} \
-	-DQT_FEATURE_avx=%{__ON_OFF avx} \
-	-DQT_FEATURE_cups=%{__ON_OFF cups} \
-	-DQT_FEATURE_dbus_linked=ON \
-	-DQT_FEATURE_directfb=%{__ON_OFF directfb} \
-	-DQT_FEATURE_eglfs=%{__ON_OFF egl} \
-	-DQT_FEATURE_enable_new_dtags=ON \
-	-DQT_FEATURE_fontconfig=ON \
-	-DQT_FEATURE_glib=ON \
-	-DQT_FEATURE_gtk3=%{__ON_OFF gtk} \
-	-DQT_FEATURE_icu=ON \
-	-DQT_FEATURE_journald=%{__ON_OFF systemd} \
-	-DQT_FEATURE_kms=%{__ON_OFF kms} \
-	-DQT_FEATURE_libinput=%{__ON_OFF libinput} \
-	-DQT_FEATURE_opengles2=%{__ON_OFF gles} \
-	-DQT_FEATURE_openssl_linked=ON \
-	-DQT_FEATURE_qml_jit=%{__ON_OFF qml_jit} \
-	-DQT_FEATURE_reduce_relocations=%{__ON_OFF red_reloc} \
-	-DQT_FEATURE_relocatable=OFF \
-	-DQT_FEATURE_rpath=OFF \
-	-DQT_FEATURE_separate_debug_info=OFF \
-	-DQT_FEATURE_sse2=%{__ON_OFF sse2} \
-	-DQT_FEATURE_sse3=%{__ON_OFF sse3} \
-	-DQT_FEATURE_sse4_1=%{__ON_OFF sse41} \
-	-DQT_FEATURE_sse4_2=%{__ON_OFF sse42} \
-	-DQT_FEATURE_ssse3=%{__ON_OFF ssse3} \
-	-DQT_FEATURE_system_doubleconversion=ON \
-	-DQT_FEATURE_system_freetype=ON \
-	-DQT_FEATURE_system_harfbuzz=ON \
-	-DQT_FEATURE_system_jpeg=ON \
-	-DQT_FEATURE_system_pcre2=ON \
-	-DQT_FEATURE_system_png=ON \
-	-DQT_FEATURE_system_zlib=ON \
-	-DQT_FEATURE_tslib=%{__ON_OFF tslib} \
-	-DQT_FEATURE_use_gold_linker=ON \
 	-DQT_FEATURE_webengine_proprietary_codecs=ON \
 	-DQT_FEATURE_webengine_system_alsa=ON \
 	-DQT_FEATURE_webengine_system_ffmpeg=%{__ON_OFF system_ffmpeg} \
@@ -464,9 +386,6 @@ Dokumentacja do biblioteki Qt6 Pdf w formacie QCH.
 	-DQT_FEATURE_webengine_system_re2=ON \
 	-DQT_FEATURE_webengine_system_snappy=ON \
 	-DQT_FEATURE_webengine_system_zlib=ON \
-	-DQT_FEATURE_xcb=ON \
-	-DQT_FEATURE_xcb_sm=ON \
-	-DQT_FEATURE_xkbcommon=ON \
 	-DQT_GENERATE_SBOM:BOOL=OFF
 
 # Make sure arg-less sub-invocations will follow our parallel build setting
